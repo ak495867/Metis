@@ -42,7 +42,10 @@ class Strategy:
         return float(np.mean(losses)) if losses else 0.0
 
     def train_task(self, task: TaskDataset) -> dict[str, float]:
-        losses = [self._fit_epoch(task.train_x, task.train_y) for _ in range(self.config.epochs)]
+        losses = [
+            self._fit_epoch(task.train_x, task.train_y)
+            for _ in range(self.config.epochs)
+        ]
         self._update_state(task)
         return {"loss": losses[-1], "loss_min": min(losses), "loss_max": max(losses)}
 
@@ -65,7 +68,9 @@ class ReplayStrategy(Strategy):
         y = task.train_y
         if self.state.seen_x is not None:
             replay_size = min(self.config.replay_batch_size, len(self.state.seen_y))
-            indexes = self.rng.choice(len(self.state.seen_y), size=replay_size, replace=False)
+            indexes = self.rng.choice(
+                len(self.state.seen_y), size=replay_size, replace=False
+            )
             x = np.concatenate([x, self.state.seen_x[indexes]])
             y = np.concatenate([y, self.state.seen_y[indexes]])
         losses = [self._fit_epoch(x, y) for _ in range(self.config.epochs)]
@@ -113,7 +118,9 @@ class EWCStrategy(Strategy):
     def _penalty_gradients(self) -> tuple[np.ndarray, np.ndarray]:
         if self.state.anchor_weights is None:
             return np.zeros_like(self.model.weights), np.zeros_like(self.model.bias)
-        grad_w = self.state.importance_weights * (self.model.weights - self.state.anchor_weights)
+        grad_w = self.state.importance_weights * (
+            self.model.weights - self.state.anchor_weights
+        )
         grad_b = self.state.importance_bias * (self.model.bias - self.state.anchor_bias)
         return grad_w, grad_b
 
@@ -126,7 +133,9 @@ class EWCStrategy(Strategy):
             importance_b = fisher_b
         else:
             decay = self.config.ewc_decay
-            importance_w = decay * self.state.importance_weights + (1 - decay) * fisher_w
+            importance_w = (
+                decay * self.state.importance_weights + (1 - decay) * fisher_w
+            )
             importance_b = decay * self.state.importance_bias + (1 - decay) * fisher_b
         self.state.anchor_weights = self.model.weights.copy()
         self.state.anchor_bias = self.model.bias.copy()
@@ -140,13 +149,17 @@ class AdapterStrategy(Strategy):
     def __init__(self, config: BenchmarkConfig, seed: int) -> None:
         self.config = config
         self.rng = np.random.default_rng(seed)
-        self.model = AdapterClassifier(config.input_dim, config.num_classes, config.tasks, seed)
+        self.model = AdapterClassifier(
+            config.input_dim, config.num_classes, config.tasks, seed
+        )
         self.state = StrategyState()
 
     def _fit_epoch(self, task: TaskDataset) -> float:
         losses = []
         for batch_x, batch_y in self._batches(task.train_x, task.train_y):
-            grad_w, grad_b, loss = self.model.gradients_for_task(batch_x, batch_y, task.task_id)
+            grad_w, grad_b, loss = self.model.gradients_for_task(
+                batch_x, batch_y, task.task_id
+            )
             self.model.apply_adapter_gradients(
                 task.task_id, grad_w, grad_b, self.config.learning_rate
             )

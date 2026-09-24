@@ -67,12 +67,14 @@ def run_strategy(
                 "train_loss_min": train_stats["loss_min"],
                 "train_loss_max": train_stats["loss_max"],
                 "accuracy_on_new_task": float(matrix[stage, stage]),
-                "previous_task_average": float(np.nanmean(matrix[:stage, stage]))
-                if stage
-                else None,
+                "previous_task_average": (
+                    float(np.nanmean(matrix[:stage, stage])) if stage else None
+                ),
             }
         )
-    summary = compute_summary(matrix, final_probabilities, final_targets, config.classes_per_task)
+    summary = compute_summary(
+        matrix, final_probabilities, final_targets, config.classes_per_task
+    )
     summary["strategy"] = name
     return StrategyResult(name, matrix, summary, events)
 

@@ -16,7 +16,9 @@ def write_report(result: BenchmarkResult, output: Path | None = None) -> Path:
         "config": result.config.as_dict(),
         "summary": result.summary,
     }
-    (directory / "summary.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    (directory / "summary.json").write_text(
+        json.dumps(payload, indent=2), encoding="utf-8"
+    )
     for name, strategy_result in result.strategies.items():
         _write_strategy_csv(directory, name, strategy_result.accuracy_matrix)
         _write_events(directory, name, strategy_result.task_events)
@@ -30,7 +32,8 @@ def _write_strategy_csv(directory: Path, name: str, matrix: np.ndarray) -> None:
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
         writer.writerow(
-            ["evaluation_task"] + [f"after_task_{index}" for index in range(matrix.shape[1])]
+            ["evaluation_task"]
+            + [f"after_task_{index}" for index in range(matrix.shape[1])]
         )
         for index, row in enumerate(matrix):
             writer.writerow([index] + [f"{value:.8f}" for value in row])

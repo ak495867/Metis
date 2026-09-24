@@ -13,7 +13,9 @@ def build_parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
     run = commands.add_parser("run", help="run a continual-learning benchmark")
     run.add_argument("--scenario", choices=SCENARIOS, default="class_incremental")
-    run.add_argument("--strategies", nargs="+", choices=STRATEGIES, default=list(STRATEGIES))
+    run.add_argument(
+        "--strategies", nargs="+", choices=STRATEGIES, default=list(STRATEGIES)
+    )
     run.add_argument("--tasks", type=int, default=6)
     run.add_argument("--epochs", type=int, default=20)
     run.add_argument("--seed", type=int, default=42)

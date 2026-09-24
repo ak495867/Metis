@@ -29,7 +29,9 @@ class SoftmaxClassifier:
     def predict(self, x: np.ndarray) -> np.ndarray:
         return self.probabilities(x).argmax(axis=1)
 
-    def gradients(self, x: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, np.ndarray, float]:
+    def gradients(
+        self, x: np.ndarray, y: np.ndarray
+    ) -> tuple[np.ndarray, np.ndarray, float]:
         probs = self.probabilities(x)
         count = len(y)
         error = probs.copy()
@@ -39,7 +41,9 @@ class SoftmaxClassifier:
         loss = -np.log(np.clip(probs[np.arange(count), y], 1e-12, 1.0)).mean()
         return grad_weights, grad_bias, float(loss)
 
-    def apply_gradients(self, grad_weights: np.ndarray, grad_bias: np.ndarray, rate: float) -> None:
+    def apply_gradients(
+        self, grad_weights: np.ndarray, grad_bias: np.ndarray, rate: float
+    ) -> None:
         self.weights -= rate * grad_weights
         self.bias -= rate * grad_bias
 
@@ -55,7 +59,9 @@ class SoftmaxClassifier:
 
     def set_parameter_vector(self, vector: np.ndarray) -> None:
         weight_count = self.input_dim * self.num_classes
-        self.weights = vector[:weight_count].reshape(self.input_dim, self.num_classes).copy()
+        self.weights = (
+            vector[:weight_count].reshape(self.input_dim, self.num_classes).copy()
+        )
         self.bias = vector[weight_count:].copy()
 
 
@@ -63,7 +69,9 @@ class AdapterClassifier(SoftmaxClassifier):
     def __init__(self, input_dim: int, num_classes: int, tasks: int, seed: int) -> None:
         super().__init__(input_dim, num_classes, seed)
         rng = np.random.default_rng(seed + 17)
-        self.adapter_weights = rng.normal(0.0, 0.01, size=(tasks, input_dim, num_classes))
+        self.adapter_weights = rng.normal(
+            0.0, 0.01, size=(tasks, input_dim, num_classes)
+        )
         self.adapter_bias = np.zeros((tasks, num_classes), dtype=np.float64)
 
     def logits_for_task(self, x: np.ndarray, task_id: int) -> np.ndarray:

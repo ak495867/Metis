@@ -25,7 +25,9 @@ def expected_calibration_error(
             confidences <= upper if index == bins - 1 else confidences < upper
         )
         if np.any(mask):
-            score += np.mean(mask) * abs(np.mean(confidences[mask]) - np.mean(correct[mask]))
+            score += np.mean(mask) * abs(
+                np.mean(confidences[mask]) - np.mean(correct[mask])
+            )
     return float(score)
 
 
